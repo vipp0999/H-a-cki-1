@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Hóa Học 12 HK I — THPT Bạch Đằng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Ambient Aurora Background -->
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Full-screen Confetti & Sparkle Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+
+  <!-- ==================== WELCOME / NAME ENTRY OVERLAY ==================== -->
+  <div id="welcomeOverlay" class="welcome-overlay hidden">
+    <div class="welcome-bg-shapes" aria-hidden="true">
+      <div class="float-shape s1">⬡</div>
+      <div class="float-shape s2">⚗️</div>
+      <div class="float-shape s3">🍀</div>
+      <div class="float-shape s4">✨</div>
+      <div class="float-shape s5">⬡</div>
+    </div>
+
+    <div class="welcome-card">
+      <div class="welcome-emblem">🧪</div>
+      <div class="welcome-kicker">THPT Bạch Đằng • Hóa Học 12 HK I</div>
+      <h1>Chào mừng bạn đến với phòng ôn tập!</h1>
+      <p class="welcome-sub">
+        Nhập tên của bạn để nhận lời chúc may mắn và bắt đầu chinh phục trọn bộ 116 câu hỏi Hóa học 12 nhé.
+      </p>
+
+      <form id="welcomeForm" class="welcome-form" onsubmit="App.submitUserName(event)">
+        <div class="welcome-input-wrap">
+          <span class="input-icon">✨</span>
+          <input
+            type="text"
+            id="welcomeNameInput"
+            class="welcome-input"
+            placeholder="Nhập tên của bạn (VD: Vinh, Linh...)"
+            maxlength="40"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-glow">
+          <span>Bắt đầu ôn tập ngay</span>
+          <span class="arrow">→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== GOOD-LUCK BLESSING CELEBRATION OVERLAY ==================== -->
+  <div id="blessingOverlay" class="blessing-overlay hidden" onclick="App.closeBlessing()">
+    <div class="blessing-card" onclick="event.stopPropagation()">
+      <div class="blessing-clover">🍀</div>
+      <div class="blessing-tag">✨ LỜI CHÚC MAY MẮN ✨</div>
+      <h2 class="blessing-title">
+        Chúc <span id="blessingName" class="gradient-name">bạn</span><br />
+        ôn thi thật may mắn &amp; đạt điểm 10!
+      </h2>
+      <p id="blessingQuote" class="blessing-quote">
+        Bình tĩnh – Tự tin – Làm câu nào trúng câu đó, bứt phá điểm cao cuối kỳ I môn Hóa 12!
+      </p>
+      <div class="blessing-sparkles" aria-hidden="true">
+        <span>⭐ 10 điểm Hóa</span>
+        <span>🔥 Vượt mọi câu khó</span>
+        <span>🍀 Siêu may mắn</span>
+      </div>
+      <button class="btn-glow btn-glow-sm" onclick="App.closeBlessing()">
+        Nhận vía may mắn &amp; Vào học ngay 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== GLOBAL TOP NAVBAR (Home & Answer Key views) ==================== -->
+  <header id="mainNavbar" class="navbar">
+    <div class="navbar-inner">
+      <div class="brand" onclick="App.goHome()">
+        <div class="brand-logo">
+          <span>H</span><small>12</small>
+        </div>
+        <div class="brand-text">
+          <h1>Hóa Học 12 — Ôn Tập Cuối HK I</h1>
+          <span>Trường THPT Bạch Đằng • Năm học 2026–2027</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="user-pill" id="userNamePill" onclick="App.openWelcomeModal(true)" title="Đổi tên & nhận lại lời chúc may mắn">
+          <span class="pill-clover">🍀</span>
+          <span id="navUserName">Khách</span>
+          <span class="pill-edit">✎</span>
+        </button>
+        <button class="btn btn-soft btn-sm" id="navKeyBtn" onclick="App.openAnswerKey()">
+          📋 Bảng đáp án &amp; Check lệch
+        </button>
+        <button class="btn btn-secondary btn-sm hidden" id="navHomeBtn" onclick="App.goHome()">
+          ← Trang chủ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
+  <main id="homeView" class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">🍀 <span id="heroGreeting">Chúc bạn ôn thi thật may mắn!</span></div>
+        <h2>Chinh Phục Đề Cương Hóa Học 12</h2>
+        <p>
+          Trọn bộ <strong>116 câu hỏi</strong> chia sẵn 7 phần rõ ràng (Chương I–III chiếm 20%, trọng tâm Chương IV &amp; V chiếm 80%).
+          Hỗ trợ trộn đề ngẫu nhiên, chấm điểm tức thì, giải thích chi tiết và tự động lưu tiến độ.
+        </p>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+    </section>
+
+    <!-- Quick Action Modes -->
+    <section class="quick-bar">
+      <button class="quick-card qc-emerald" onclick="App.startStandardMixedExam()">
+        <div class="quick-icon green">🔀</div>
+        <div>
+          <h3>Đề thi trộn chuẩn (20%–80%)</h3>
+          <p>28 câu ngẫu nhiên theo ma trận đề</p>
+        </div>
+      </button>
+
+      <button class="quick-card qc-indigo" onclick="App.openConfigModal('all', 'Toàn bộ đề cương (116 câu)')">
+        <div class="quick-icon blue">📚</div>
+        <div>
+          <h3>Làm toàn bộ đề cương</h3>
+          <p>Trọn bộ 116 câu (Chương I–V)</p>
+        </div>
+      </button>
+
+      <button class="quick-card qc-violet" onclick="App.openConfigModal('focus45', 'Trọng tâm Chương IV + V (85 câu)')">
+        <div class="quick-icon purple">⚡</div>
+        <div>
+          <h3>Trọng tâm Chương IV + V</h3>
+          <p>85 câu chiếm 80% đề thi</p>
+        </div>
+      </button>
+
+      <button class="quick-card qc-rose" onclick="App.openConfigModal('mistakes', 'Ôn câu lệch giấy & câu làm sai')">
+        <div class="quick-icon red">🎯</div>
+        <div>
+          <h3>Ôn câu lệch &amp; hay nhầm</h3>
+          <p id="mistakeCountLabel">Đang tải...</p>
+        </div>
+      </button>
+    </section>
+
+    <!-- Global Quick Shuffle Bar -->
+    <section class="shuffle-toolbar">
+      <div class="shuffle-toolbar-info">
+        <strong>🔀 Chế độ trộn câu hỏi &amp; đáp án thông minh</strong>
+        <span>Tự động áp dụng khi bấm “Luyện nhanh” hoặc mở cài đặt làm từng phần</span>
+      </div>
+      <div class="shuffle-toolbar-controls">
+        <label class="inline-toggle">
+          <input type="checkbox" id="homeShuffleQ" onchange="App.syncHomeShufflePrefs()" />
+          <span>Trộn câu hỏi</span>
+        </label>
+        <label class="inline-toggle">
+          <input type="checkbox" id="homeShuffleOpts" onchange="App.syncHomeShufflePrefs()" />
+          <span>Trộn đáp án A–D</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Resume Banner if unfinished session exists -->
+    <div id="resumeBanner" class="hidden" style="margin-bottom: 22px;"></div>
+
+    <!-- Parts Grouped by Chapters -->
+    <div id="partsContainer"></div>
+
+    <!-- Reset Data Footer -->
+    <div class="page-footer">
+      <span>✨ Tiến độ &amp; điểm số tự động lưu trên trình duyệt — hoạt động mượt cả Offline và GitHub Pages.</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-soft btn-sm" onclick="App.replayBlessing()">🍀 Nhận lại lời chúc may mắn</button>
+        <button class="btn btn-danger-soft btn-sm" onclick="App.resetAllProgress()">🗑 Xóa lịch sử làm bài</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: EXAM WORKSPACE ==================== -->
+  <section id="examView" class="hidden">
+    <div class="exam-header-bar">
+      <div class="exam-header-inner">
+        <div class="exam-title-group">
+          <button class="btn btn-secondary btn-sm" onclick="App.confirmExitExam()">← Thoát</button>
+          <h2 id="examTitle">Đang làm bài</h2>
+          <span class="mode-chip" id="examModeChip">Thi thử</span>
+          <span class="mode-chip shuffle-chip hidden" id="examShuffleChip">🔀 Đã trộn</span>
+        </div>
+        <div class="exam-controls">
+          <div class="timer-box" title="Thời gian làm bài">
+            ⏱ <span id="examTimer">00:00</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="reshuffleExamBtn" onclick="App.reshuffleCurrentExam()" title="Trộn lại thứ tự câu hỏi và đáp án thành mã đề mới">
+            🔀 Trộn lại
+          </button>
+          <button class="btn btn-primary btn-sm" id="submitExamBtn" onclick="App.submitExam()">
+            ✓ Nộp bài
+          </button>
+          <button class="btn btn-soft btn-sm hidden" id="retryExamBtn" onclick="App.retryCurrentExam()">
+            ↻ Làm lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="exam-layout">
+      <!-- Left: Questions Column -->
+      <div class="questions-column">
+        <div id="resultSummaryContainer" class="hidden"></div>
+        <div id="questionsList"></div>
+        <div id="singleNavContainer" class="single-nav hidden"></div>
+      </div>
+
+      <!-- Right: Sticky Question Palette -->
+      <aside class="palette-sidebar" id="paletteSidebar">
+        <div class="palette-title">
+          <span>Danh sách câu hỏi</span>
+          <span id="paletteProgressText" class="palette-count">0/0</span>
+        </div>
+        <div class="palette-progress-bar">
+          <div class="palette-progress-fill" id="paletteProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div class="palette-legend">
+          <span class="legend-item"><i class="legend-dot" style="background: var(--primary);"></i> Đã làm</span>
+          <span class="legend-item"><i class="legend-dot" style="background: var(--surface); border: 1px solid #cbd5e1;"></i> Chưa làm</span>
+          <span class="legend-item"><i class="legend-dot" style="background: #f59e0b;"></i> Đánh dấu</span>
+          <span class="legend-item"><i class="legend-dot" style="background: var(--success);"></i> Đúng</span>
+          <span class="legend-item"><i class="legend-dot" style="background: var(--danger);"></i> Sai</span>
+        </div>
+        <button class="btn btn-primary" id="sidebarSubmitBtn" onclick="App.submitExam()" style="width: 100%;">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </aside>
+    </div>
+
+    <!-- Mobile FAB for Palette -->
+    <button class="mobile-palette-btn" id="mobilePaletteBtn" onclick="App.toggleMobilePalette()">
+      📋 Câu hỏi (<span id="mobileProgressText">0/0</span>)
+    </button>
+  </section>
+
+  <!-- ==================== VIEW 3: ANSWER KEY & COMPARISON TABLE ==================== -->
+  <section id="answerKeyView" class="container hidden">
+    <div class="key-controls">
+      <div>
+        <h2 style="font-size: 20px; font-weight: 800;">📋 Bảng Đáp Án &amp; Đối Chiếu Bài Trên Giấy</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">
+          So sánh đáp án chuẩn với bài làm của bạn trên 8 trang giấy đã gửi (lọc nhanh câu bị lệch).
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <select id="keySectionFilter" onchange="App.renderAnswerKeyTable()" class="styled-select">
+          <option value="all">Tất cả 7 phần (116 câu)</option>
+        </select>
+        <select id="keyStatusFilter" onchange="App.renderAnswerKeyTable()" class="styled-select">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="mismatch">❌ Chỉ xem câu LỆCH (7 câu)</option>
+          <option value="fixed">⚠️ Câu từng sửa bút đỏ</option>
+          <option value="not_ok">❌ + ⚠️ Tất cả câu cần ôn kỹ</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="App.openConfigModal('paper_mismatch', 'Luyện lại các câu lệch & đã sửa đỏ trên giấy')">
+          🎯 Luyện các câu lệch
+        </button>
+      </div>
+    </div>
+    <div id="answerKeyContent"></div>
+  </section>
+
+  <!-- ==================== CONFIG MODAL ==================== -->
+  <div id="configModal" class="modal-overlay hidden" onclick="if(event.target === this) App.closeConfigModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Cài đặt làm bài</h3>
+        <button class="modal-close" onclick="App.closeConfigModal()">✕</button>
+      </div>
+
+      <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Chọn chế độ làm bài:</div>
+      <div class="mode-toggle-group">
+        <button class="mode-opt active" id="modeExamOpt" onclick="App.setModalMode('exam')">
+          <strong>📝 Thi thử</strong>
+          <span>Bấm giờ, nộp bài mới chấm điểm &amp; xem lời giải</span>
+        </button>
+        <button class="mode-opt" id="modePracticeOpt" onclick="App.setModalMode('practice')">
+          <strong>💡 Luyện tập ngay</strong>
+          <span>Chọn xong biết đúng/sai và hiện giải thích liền</span>
+        </button>
+      </div>
+
+      <div class="option-row">
+        <div class="option-label">
+          <strong>Trộn thứ tự câu hỏi</strong>
+          <span>Giúp nhớ bản chất kiến thức, tránh học vẹt vị trí</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optShuffleQ" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div class="option-label">
+          <strong>Trộn đáp án A, B, C, D</strong>
+          <span>Áp dụng cho câu hỏi trắc nghiệm nhiều lựa chọn</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optShuffleOpts" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div class="option-label">
+          <strong>Trộn 4 ý Đúng / Sai</strong>
+          <span>Xáo trộn vị trí 4 nhận định a, b, c, d trong câu Đúng/Sai</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optShuffleTF" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div class="option-label">
+          <strong>Chế độ từng câu một</strong>
+          <span>Tắt để hiển thị toàn bộ danh sách cuộn dọc tiện lợi</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optSingleMode" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="App.closeConfigModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="App.startFromModal()">Bắt đầu làm bài →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="diagrams.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
